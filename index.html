@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grammar Magic: Could No More... Than</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --ink:#243047;
+      --pink:#ff8fb8;
+      --mint:#b8f7d2;
+      --blue:#bfe0ff;
+      --lav:#eadcff;
+      --sun:#ffd983;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      color:var(--ink);
+      font-family:'Nunito', system-ui, sans-serif;
+      background:
+        radial-gradient(#ffc5d8 1.5px, transparent 1.5px) 0 0/24px 24px,
+        linear-gradient(135deg,#fffaf2 0%,#f7fbff 48%,#f8fff7 100%);
+      overflow-x:hidden;
+    }
+    h1,h2,h3,.comic{font-family:'Comic Neue', cursive;}
+    .glass{background:rgba(255,255,255,.82);backdrop-filter:blur(10px)}
+    .soft-shadow{box-shadow:0 20px 45px rgba(80,95,150,.13)}
+    @keyframes floaty{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+    @keyframes pulseGlow{0%,100%{box-shadow:0 0 0 rgba(20,184,166,0)}50%{box-shadow:0 0 34px rgba(20,184,166,.24)}}
+    @keyframes slideUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes drawPath{to{stroke-dashoffset:0}}
+    @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(3deg)}75%{transform:rotate(-3deg)}}
+    @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+    .floaty{animation:floaty 4s ease-in-out infinite}
+    .reveal{opacity:0;transform:translateY(28px);transition:all .75s ease}
+    .reveal.on{opacity:1;transform:translateY(0)}
+    .draw{stroke-dasharray:720;stroke-dashoffset:720;animation:drawPath 1.8s .3s ease forwards}
+    .shake{animation:shake .5s ease}
+    .choice{transition:transform .18s ease, border .18s ease, background .18s ease, box-shadow .18s ease}
+    .choice:hover:not(:disabled){transform:translateY(-3px) scale(1.01);box-shadow:0 14px 28px rgba(62,72,120,.12)}
+    .right{background:#d1fae5!important;border-color:#10b981!important;color:#065f46!important}
+    .wrong{background:#ffe4e6!important;border-color:#fb7185!important;color:#9f1239!important}
+    #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+    .spark{position:absolute;border-radius:999px;background:rgba(255,255,255,.72);padding:12px;box-shadow:0 14px 30px rgba(125,100,180,.13)}
+    .structure-card{
+      min-height:170px;
+      border-radius:30px;
+      padding:30px;
+      border-width:4px;
+      background:rgba(255,255,255,.68);
+      transition:transform .2s ease, box-shadow .2s ease;
+    }
+    .structure-card:hover{transform:translateY(-7px) rotate(-.5deg);box-shadow:0 22px 38px rgba(100,110,160,.14)}
+    .top-mini{
+      border-radius:28px;
+      padding:24px;
+      min-height:165px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:10px;
+      font-size:1.2rem;
+      line-height:1.45;
+      box-shadow:0 14px 32px rgba(73,87,132,.11);
+      border:3px solid rgba(255,255,255,.65);
+    }
+    .top-mini b{font-weight:900}
+    .quiz-fade{animation:slideUp .42s ease both}
+
+
+    /* Animated mini cards: Structure / Meaning / Rhetoric */
+    .top-mini{
+      position:relative;
+      overflow:hidden;
+      isolation:isolate;
+      animation: miniFloat 5.4s ease-in-out infinite;
+      cursor:default;
+    }
+    .top-mini:nth-child(2){animation-delay:-1.4s}
+    .top-mini:nth-child(3){animation-delay:-2.8s}
+    .top-mini::before{
+      content:"";
+      position:absolute;
+      inset:-45%;
+      z-index:-1;
+      background:conic-gradient(from 90deg, transparent 0 18%, rgba(255,255,255,.92) 22%, transparent 30% 100%);
+      animation: shimmerSpin 5.5s linear infinite;
+      opacity:.55;
+    }
+    .top-mini::after{
+      content:"✦";
+      position:absolute;
+      right:18px;
+      top:12px;
+      font-size:28px;
+      opacity:.4;
+      animation: starBlink 1.8s ease-in-out infinite;
+    }
+    .top-mini .mini-icon{display:inline-block; animation: iconDance 2.6s ease-in-out infinite; transform-origin:center;}
+    .top-mini:hover{transform:translateY(-9px) scale(1.025) rotate(-.6deg);}
+    .top-mini:hover .mini-icon{animation-duration:.75s;}
+    @keyframes miniFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    @keyframes shimmerSpin{to{transform:rotate(360deg)}}
+    @keyframes starBlink{0%,100%{transform:scale(.8) rotate(0deg);opacity:.25}50%{transform:scale(1.35) rotate(18deg);opacity:.8}}
+    @keyframes iconDance{0%,100%{transform:translateY(0) rotate(0deg)}35%{transform:translateY(-7px) rotate(-8deg)}70%{transform:translateY(2px) rotate(8deg)}}
+
+    /* Flowing flower border for the header quote card */
+    .flower-frame{
+      position:relative;
+      border-radius:34px;
+      padding:24px;
+      background:rgba(255,255,255,.16);
+      box-shadow:inset 0 0 0 2px rgba(255,255,255,.25), 0 24px 40px rgba(70,40,110,.18);
+      overflow:visible;
+      margin:20px 28px 6px;
+    }
+    .flower-frame::before{
+      content:"";
+      position:absolute;
+      inset:-10px;
+      border-radius:44px;
+      padding:5px;
+      background:linear-gradient(90deg,#fff0f7,#ffd7e8,#fff8b7,#d5fff1,#d9e8ff,#fff0f7);
+      background-size:300% 300%;
+      animation:borderFlow 14s linear infinite;
+      -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite:xor;
+      mask-composite:exclude;
+      pointer-events:none;
+    }
+    .flower-frame .flower{
+      position:absolute;
+      z-index:1;
+      left:0;
+      top:0;
+      font-size:19px;
+      line-height:1;
+      filter:drop-shadow(0 5px 8px rgba(0,0,0,.16));
+      animation:flowerOrbit 28s linear infinite, flowerBreathe 3.8s ease-in-out infinite;
+      offset-path:path('M -18 -20 H 990 Q 1020 -20 1020 10 V 226 Q 1020 256 990 256 H -18 Q -48 256 -48 226 V 10 Q -48 -20 -18 -20');
+      offset-rotate:0deg;
+    }
+    .flower-frame .flower:nth-child(2){animation-delay:-1.4s, -.2s}
+    .flower-frame .flower:nth-child(3){animation-delay:-2.8s, -.4s}
+    .flower-frame .flower:nth-child(4){animation-delay:-4.2s, -.6s}
+    .flower-frame .flower:nth-child(5){animation-delay:-5.6s, -.8s}
+    .flower-frame .flower:nth-child(6){animation-delay:-7s, -1s}
+    .flower-frame .flower:nth-child(7){animation-delay:-8.4s, -1.2s}
+    .flower-frame .flower:nth-child(8){animation-delay:-9.8s, -1.4s}
+    .flower-frame .flower:nth-child(9){animation-delay:-11.2s, -1.6s}
+    .flower-frame .flower:nth-child(10){animation-delay:-12.6s, -1.8s}
+    .flower-frame .flower:nth-child(11){animation-delay:-14s, -2s}
+    .flower-frame .flower:nth-child(12){animation-delay:-15.4s, -2.2s}
+    .flower-frame .flower:nth-child(13){animation-delay:-16.8s, -2.4s}
+    .flower-frame .flower:nth-child(14){animation-delay:-18.2s, -2.6s}
+    .flower-frame .flower:nth-child(15){animation-delay:-19.6s, -2.8s}
+    .flower-frame .flower:nth-child(16){animation-delay:-21s, -3s}
+    .flower-frame .flower:nth-child(17){animation-delay:-22.4s, -3.2s}
+    .flower-frame .flower:nth-child(18){animation-delay:-23.8s, -3.4s}
+    .flower-frame .flower:nth-child(19){animation-delay:-25.2s, -3.6s}
+    .flower-frame .flower:nth-child(20){animation-delay:-26.6s, -3.8s}
+    @keyframes borderFlow{to{background-position:300% 0}}
+    @keyframes flowerOrbit{to{offset-distance:100%}}
+    @keyframes flowerBreathe{0%,100%{transform:scale(.96) rotate(-4deg)}50%{transform:scale(1.12) rotate(4deg)}}
+    @media (max-width: 760px){
+      .flower-frame .flower{display:none}
+      .flower-frame{padding:18px;margin:14px 10px 0}
+    }
+  </style>
+</head>
+<body>
+  <audio id="audio-correct" src="correct.mp3" preload="auto"></audio>
+  <audio id="audio-wrong" src="wrong.mp3" preload="auto"></audio>
+  <audio id="audio-victory" src="victory.mp3" preload="auto"></audio>
+  <canvas id="confetti"></canvas>
+
+  <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <div class="spark floaty left-[5%] top-[8%] text-3xl">🌸</div>
+    <div class="spark floaty right-[7%] top-[15%] text-3xl" style="animation-delay:-1.4s">✨</div>
+    <div class="spark floaty left-[9%] bottom-[12%] text-3xl" style="animation-delay:-2.2s">🐟</div>
+    <div class="spark floaty right-[12%] bottom-[8%] text-3xl" style="animation-delay:-.8s">🍽️</div>
+  </div>
+
+  <main class="relative z-10 mx-auto max-w-6xl px-5 py-10 md:py-14">
+
+    <header class="glass soft-shadow reveal rounded-[42px] overflow-hidden border-4 border-white">
+      <div class="relative overflow-hidden bg-gradient-to-r from-pink-400 via-fuchsia-400 to-indigo-500 px-7 py-9 text-white md:px-12">
+        <div class="absolute -right-8 -top-10 text-[9rem] opacity-20">✨</div>
+        <p class="comic text-xl tracking-[.22em] opacity-95">GRAMMAR MAGIC</p>
+        <div class="flower-frame mt-4 max-w-5xl">
+          <span class="flower">🌸</span><span class="flower">🌼</span><span class="flower">🌷</span><span class="flower">🌺</span><span class="flower">💮</span><span class="flower">🌻</span><span class="flower">🌹</span><span class="flower">🌿</span><span class="flower">🌸</span><span class="flower">🌼</span><span class="flower">🌷</span><span class="flower">🌺</span><span class="flower">💮</span><span class="flower">🌻</span><span class="flower">🌹</span><span class="flower">🌿</span><span class="flower">🌸</span><span class="flower">🌼</span><span class="flower">🌷</span><span class="flower">🌺</span>
+          <h1 class="comic relative z-10 text-4xl font-black leading-tight md:text-6xl">
+            “I could no more stay away from it than I could have gone without food.”
+          </h1>
+        </div>
+        <p class="mt-5 max-w-3xl text-xl font-bold text-white/90">
+          A vivid comparative clause that says: Action 1 feels as impossible as Action 2.
+          <span class="block text-base font-semibold">中文：用一个“公认不可能”的动作来夸张强调另一个动作也绝不可能。</span>
+        </p>
+      </div>
+
+      <section class="grid gap-5 p-6 md:grid-cols-3">
+        <div class="top-mini bg-gradient-to-br from-violet-100 to-purple-50 text-violet-800">
+          <div class="mini-icon text-4xl">🧩</div>
+          <h3 class="comic text-3xl font-black">Structure</h3>
+          <p class="text-2xl font-black tracking-wide">could no more … than … could …</p>
+        </div>
+        <div class="top-mini bg-gradient-to-br from-sky-100 to-blue-50 text-blue-800">
+          <div class="mini-icon text-4xl">💡</div>
+          <h3 class="comic text-3xl font-black">Meaning</h3>
+          <p><b>Action 1</b> is impossible like <b>Action 2</b>.</p>
+        </div>
+        <div class="top-mini bg-gradient-to-br from-emerald-100 to-lime-50 text-emerald-800">
+          <div class="mini-icon text-4xl">🎭</div>
+          <h3 class="comic text-3xl font-black">Rhetoric</h3>
+          <p><b>Dramatic comparison</b> + <b>hyperbole</b>.</p>
+        </div>
+      </section>
+    </header>
+
+    <section class="glass soft-shadow reveal mt-10 rounded-[42px] border-4 border-pink-100 p-6 md:p-9">
+      <div class="mb-7 text-center">
+        <h2 class="comic text-4xl font-black text-pink-500">1. Decode the Pattern</h2>
+        <p class="mt-2 text-lg font-bold text-slate-500">Click each glowing part to see what it does. 点击语块查看功能。</p>
+      </div>
+
+      <div class="rounded-[32px] bg-gradient-to-r from-rose-50 via-sky-50 to-emerald-50 p-5 md:p-8">
+        <div id="sentenceParts" class="flex flex-wrap items-center justify-center gap-3 text-center text-xl font-black md:text-2xl"></div>
+      </div>
+
+      <div class="mt-7 grid gap-6 md:grid-cols-[1fr_1.1fr]">
+        <div class="rounded-[32px] bg-white p-4 text-teal-500 shadow-inner">
+          <svg viewBox="0 0 520 170" class="w-full">
+            <path class="draw" d="M40 35 C140 10, 185 108, 260 82 C350 48, 345 128, 480 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+            <path class="draw" style="animation-delay:.8s" d="M456 82 L485 101 L452 115" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="44" y="145" fill="#0f766e" font-size="24" font-weight="900">Action 1 ≈ impossible Action 2</text>
+          </svg>
+        </div>
+        <div id="partExplain" class="rounded-[32px] border-4 border-dashed border-teal-200 bg-white p-7 shadow-sm"></div>
+      </div>
+    </section>
+
+    <section class="reveal mt-10 grid gap-6 md:grid-cols-3">
+      <div class="structure-card border-purple-200 bg-purple-100 text-purple-800 floaty">
+        <div class="text-5xl">🎭</div>
+        <h3 class="comic mt-4 text-4xl font-black">Tone <span class="text-2xl">（语气）</span></h3>
+        <p class="mt-5 text-2xl leading-relaxed">Often used for <b>dramatic, hyperbolic</b> effect in language.</p>
+        <p class="mt-3 text-xl font-bold opacity-80">常用于戏剧性、夸张的表达</p>
+      </div>
+      <div class="structure-card border-blue-200 bg-blue-100 text-blue-800 floaty" style="animation-delay:-1.2s">
+        <div class="text-5xl">🎯</div>
+        <h3 class="comic mt-4 text-4xl font-black">Purpose <span class="text-2xl">（目的）</span></h3>
+        <p class="mt-5 text-2xl leading-relaxed">Serve as a rhetorical device for drawing a <b>strong comparison</b>.</p>
+        <p class="mt-3 text-xl font-bold opacity-80">作为修辞手法，进行强烈的对比</p>
+      </div>
+      <div class="structure-card border-emerald-200 bg-emerald-100 text-emerald-800 floaty" style="animation-delay:-2.1s">
+        <div class="text-5xl">✨</div>
+        <h3 class="comic mt-4 text-4xl font-black">Effect <span class="text-2xl">（效果）</span></h3>
+        <p class="mt-5 text-2xl leading-relaxed">Highlight the <b>extreme unlikelihood</b> of Action 1.</p>
+        <p class="mt-3 text-xl font-bold opacity-80">强调动作1是极其不可能发生的</p>
+      </div>
+    </section>
+
+    <section class="glass soft-shadow reveal mt-10 rounded-[42px] border-4 border-amber-100 p-6 md:p-9">
+      <div class="mb-7 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h2 class="comic text-4xl font-black text-amber-500">3. Mini Example Lab</h2>
+          <p class="mt-1 text-lg font-bold text-slate-500">Read the impossible image after “than” and infer the emotional force.</p>
+        </div>
+        <button id="newExampleBtn" class="rounded-full bg-amber-400 px-6 py-3 text-lg font-black text-white shadow-lg transition hover:scale-105">Shuffle example ✨</button>
+      </div>
+      <div id="exampleCard" class="relative overflow-hidden rounded-[34px] bg-gradient-to-br from-white to-amber-50 p-7 shadow-inner"></div>
+    </section>
+
+    <section id="quiz" class="glass soft-shadow reveal mt-10 overflow-hidden rounded-[42px] border-4 border-indigo-100 p-6 md:p-9">
+      <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 class="comic text-4xl font-black text-indigo-600">4. Challenge Quiz</h2>
+          <p class="mt-1 text-lg font-bold text-slate-500">One question at a time. New classic and playful sentences.</p>
+        </div>
+        <div class="rounded-full bg-white px-6 py-3 text-xl font-black text-indigo-700 shadow">
+          <span id="scoreText">0</span> / 5 Correct
+        </div>
+      </div>
+
+      <div class="mb-7 h-5 overflow-hidden rounded-full bg-indigo-100 shadow-inner">
+        <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-pink-400 via-amber-300 to-emerald-400 transition-all duration-700" style="width:0%"></div>
+      </div>
+
+      <div id="quizBox" class="rounded-[34px] bg-white p-5 shadow md:p-8"></div>
+      <div id="finalBox" class="hidden rounded-[34px] bg-white p-9 text-center shadow">
+        <div class="text-7xl">🏆</div>
+        <h2 class="comic mt-4 text-5xl font-black text-pink-500">Challenge Complete!</h2>
+        <p class="mt-4 text-2xl font-bold text-slate-700">You got <span id="finalScore" class="text-indigo-600"></span> out of 5 correct.</p>
+        <button onclick="resetQuiz()" class="mt-7 rounded-full bg-indigo-500 px-8 py-4 text-xl font-black text-white shadow-lg transition hover:scale-105">Try Again 🔄</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const parts = [
+      {text:'I', label:'Subject', cn:'动作1的主语', color:'bg-pink-100 border-pink-300 text-pink-700'},
+      {text:'could no more', label:'could no more', cn:'强烈否定：绝不可能 / 绝不会', color:'bg-sky-100 border-sky-300 text-sky-700'},
+      {text:'stay away from it', label:'Action 1', cn:'真正想强调“不可能”的动作', color:'bg-emerald-100 border-emerald-300 text-emerald-700'},
+      {text:'than', label:'than', cn:'引出比较对象', color:'bg-violet-100 border-violet-300 text-violet-700'},
+      {text:'I could have gone without food', label:'Action 2', cn:'明显不可能或极难承受的参照动作', color:'bg-amber-100 border-amber-300 text-amber-800'}
+    ];
+    let activePart = 0;
+
+    function renderParts(){
+      const box = document.getElementById('sentenceParts');
+      box.innerHTML = '';
+      parts.forEach((p,i)=>{
+        const b = document.createElement('button');
+        b.className = `${p.color} rounded-2xl border-4 px-4 py-3 shadow-sm transition hover:-translate-y-1 ${i===activePart?'ring-4 ring-teal-200':''}`;
+        b.textContent = p.text;
+        b.onclick = ()=>{activePart=i; renderParts(); renderExplain();};
+        box.appendChild(b);
+      });
+    }
+    function renderExplain(){
+      const p = parts[activePart];
+      const el = document.getElementById('partExplain');
+      el.innerHTML = `
+        <div class="text-sm font-black uppercase tracking-[.25em] text-slate-400">Current block</div>
+        <h3 class="comic mt-2 text-4xl font-black text-slate-800">${p.label}</h3>
+        <p class="mt-3 text-2xl font-bold text-slate-600">${p.cn}</p>
+        <div class="${p.color} mt-5 inline-block rounded-2xl border-4 px-5 py-3 text-2xl font-black">${p.text}</div>
+      `;
+    }
+
+    const examples = [
+      {
+        s:'The knight could no more abandon his promise than the North Star could forget the sky.',
+        cn:'骑士不可能背弃承诺，就像北极星不可能忘记天空。',
+        a1:'abandon his promise',
+        a2:'the North Star could forget the sky',
+        point:'The second image is poetic and impossible, so the promise sounds sacred.'
+      },
+      {
+        s:'The old library could no more lose its silence than the moon could shout at noon.',
+        cn:'那座老图书馆不可能失去寂静，就像月亮不可能在正午大喊。',
+        a1:'lose its silence',
+        a2:'the moon could shout at noon',
+        point:'The absurd Action 2 turns silence into part of the library’s identity.'
+      },
+      {
+        s:'Mia could no more hide her excitement than fireworks could whisper.',
+        cn:'Mia不可能掩饰兴奋，就像烟花不可能轻声细语。',
+        a1:'hide her excitement',
+        a2:'fireworks could whisper',
+        point:'Fireworks are loud and bright, so her excitement feels impossible to conceal.'
+      }
+    ];
+    let exIndex = 0;
+    function renderExample(){
+      const e = examples[exIndex];
+      document.getElementById('exampleCard').innerHTML = `
+        <div class="absolute right-8 top-6 text-7xl opacity-20">🌟</div>
+        <p class="relative text-3xl font-black italic leading-relaxed text-slate-800">“${e.s}”</p>
+        <p class="relative mt-4 text-xl font-bold text-slate-500">${e.cn}</p>
+        <div class="relative mt-7 grid gap-4 md:grid-cols-3">
+          <div class="rounded-3xl bg-rose-50 p-5">
+            <div class="text-sm font-black text-rose-400">ACTION 1</div>
+            <div class="mt-2 text-xl font-black text-rose-700">${e.a1}</div>
+          </div>
+          <div class="flex items-center justify-center rounded-3xl bg-white p-5 text-4xl font-black text-teal-500">≈</div>
+          <div class="rounded-3xl bg-sky-50 p-5">
+            <div class="text-sm font-black text-sky-400">IMPOSSIBLE IMAGE</div>
+            <div class="mt-2 text-xl font-black text-sky-700">${e.a2}</div>
+          </div>
+        </div>
+        <p class="relative mt-5 rounded-3xl bg-emerald-50 p-5 text-xl font-bold text-emerald-800">💡 ${e.point}</p>
+      `;
+    }
+
+    function safePlay(type){
+      const audio = document.getElementById(type === 'correct' ? 'audio-correct' : 'audio-wrong');
+      audio.currentTime = 0;
+      const p = audio.play();
+      if(p && p.catch){ p.catch(()=> synth(type === 'correct')); }
+    }
+    let audioCtx;
+    function synth(ok){
+      try{
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if(audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.type = ok ? 'sine' : 'sawtooth';
+        if(ok){
+          osc.frequency.setValueAtTime(523.25,audioCtx.currentTime);
+          osc.frequency.setValueAtTime(659.25,audioCtx.currentTime+.1);
+          osc.frequency.setValueAtTime(783.99,audioCtx.currentTime+.2);
+          gain.gain.setValueAtTime(.35,audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+.55);
+          osc.start(); osc.stop(audioCtx.currentTime+.55);
+        }else{
+          osc.frequency.setValueAtTime(300,audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(145,audioCtx.currentTime+.35);
+          gain.gain.setValueAtTime(.35,audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+.35);
+          osc.start(); osc.stop(audioCtx.currentTime+.35);
+        }
+      }catch(e){}
+    }
+
+    const quiz = [
+      {
+        q:'“The detective could no more ignore the missing diamond than a cat could ignore a dancing mouse.” What does the sentence suggest?',
+        options:[
+          'The detective dislikes cats.',
+          'The diamond is irresistible.',
+          'The cat solved the case first.',
+          'The mouse is more valuable than the diamond.'
+        ],
+        a:1,
+        exp:'The dancing mouse is something a cat would almost certainly notice. The sentence humorously exaggerates that the detective cannot ignore the missing diamond.'
+      },
+      {
+        q:'Which sentence best uses “could no more … than … could …” with a strong impossible image?',
+        options:[
+          'The pirate could no more share his treasure than his friend could count coins.',
+          'The pirate could no more shared treasure than ocean fit teacup.',
+          'The pirate could no more treasure than he could share.',
+          'The pirate could no more share his treasure than the ocean could fit into a teacup.'
+        ],
+        a:3,
+        exp:'“The ocean could fit into a teacup” is clearly impossible, so it creates a powerful hyperbolic comparison. The other choices are either too ordinary or grammatically broken.'
+      },
+      {
+        q:'“An AI could no more feel real heartbreak than a painted fire could warm a room.” What does the sentence imply?',
+        options:[
+          'It feels heartbreak more deeply than people.',
+          'It warms the room through its language.',
+          'It can simulate emotion without real feeling.',
+          'It must avoid all emotional topics.'
+        ],
+        a:2,
+        exp:'A painted fire may look like fire, but it cannot give real warmth. Likewise, the sentence suggests that AI may imitate emotional language, but it does not experience genuine feelings.'
+      },
+      {
+        q:'Choose the best completion: “The tiny robot could no more tell a lie than a mirror could ______.”',
+        options:[
+          'hide the truth',
+          'reflect a face',
+          'hang on a wall',
+          'break accidentally'
+        ],
+        a:0,
+        exp:'A mirror is expected to show what is there. “Hide the truth” makes the comparison meaningful: telling a lie is presented as nearly impossible for the robot.'
+      },
+      {
+        q:'In “The queen could no more forgive the betrayal than winter could bloom into July overnight,” what is the rhetorical purpose?',
+        options:[
+          'To predict the weather of severe winter.',
+          'To show forgiveness is super easy.',
+          'To make her refusal sound absolute.',
+          'To explain the calendar in winter.'
+        ],
+        a:2,
+        exp:'The impossible seasonal image intensifies the queen’s refusal. The sentence is dramatic, not literal.'
+      }
+    ];
+    let qIndex = 0, score = 0, locked = false;
+
+    function updateScore(){
+      document.getElementById('scoreText').textContent = score;
+      document.getElementById('progressBar').style.width = (score/quiz.length*100)+'%';
+    }
+    function renderQuiz(){
+      locked = false;
+      const item = quiz[qIndex];
+      const box = document.getElementById('quizBox');
+      box.className = 'quiz-fade rounded-[34px] bg-white p-5 shadow md:p-8';
+      box.innerHTML = `
+        <div class="mb-3 text-sm font-black uppercase tracking-[.25em] text-indigo-300">Question ${qIndex+1} of ${quiz.length}</div>
+        <h3 class="text-2xl font-black leading-relaxed text-slate-800 md:text-3xl">${item.q}</h3>
+        <div id="choices" class="mt-7 grid gap-4"></div>
+        <div id="explain" class="mt-5 hidden rounded-3xl p-5 text-xl font-bold"></div>
+        <div class="mt-6 flex justify-end">
+          <button id="nextBtn" class="hidden rounded-full bg-indigo-500 px-7 py-3 text-lg font-black text-white shadow-lg transition hover:scale-105">${qIndex===quiz.length-1?'Show Result':'Next Question'} ➜</button>
+        </div>
+      `;
+      const choices = document.getElementById('choices');
+      item.options.forEach((op,i)=>{
+        const b = document.createElement('button');
+        b.className = 'choice w-full rounded-2xl border-4 border-slate-100 bg-slate-50 p-5 text-left text-xl font-bold text-slate-700';
+        b.innerHTML = `<span class="mr-2 text-indigo-400">${String.fromCharCode(65+i)}.</span>${op}`;
+        b.onclick = ()=>answer(i,b);
+        choices.appendChild(b);
+      });
+      document.getElementById('nextBtn').onclick = ()=>{
+        qIndex++;
+        if(qIndex < quiz.length) renderQuiz();
+        else finishQuiz();
+      }
+    }
+    function answer(i,btn){
+      if(locked) return;
+      locked = true;
+      const item = quiz[qIndex];
+      const buttons = [...document.querySelectorAll('#choices button')];
+      buttons.forEach(b=>b.disabled=true);
+      const ok = i === item.a;
+      if(ok){
+        btn.classList.add('right');
+        score++;
+        updateScore();
+        safePlay('correct');
+        confetti();
+      }else{
+        btn.classList.add('wrong');
+        buttons[item.a].classList.add('right');
+        document.getElementById('quizBox').classList.add('shake');
+        setTimeout(()=>document.getElementById('quizBox').classList.remove('shake'),520);
+        safePlay('wrong');
+      }
+      const exp = document.getElementById('explain');
+      exp.className = `mt-5 rounded-3xl p-5 text-xl font-bold ${ok?'bg-emerald-50 text-emerald-800':'bg-rose-50 text-rose-800'}`;
+      exp.innerHTML = `<div class="mb-1 text-2xl">${ok?'✅ Correct!':'❌ Not quite.'}</div>${item.exp}`;
+      document.getElementById('nextBtn').classList.remove('hidden');
+    }
+
+    function playVictory(){
+      const audio = document.getElementById('audio-victory');
+      audio.currentTime = 0;
+      const p = audio.play();
+      if(p && p.catch){ p.catch(()=> victorySynth()); }
+    }
+    function victorySynth(){
+      try{
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if(audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.51];
+        notes.forEach((freq, i)=>{
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = i < 4 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now + i*0.115);
+          gain.gain.setValueAtTime(0.0001, now + i*0.115);
+          gain.gain.exponentialRampToValueAtTime(0.32, now + i*0.115 + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i*0.115 + 0.22);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now + i*0.115);
+          osc.stop(now + i*0.115 + 0.24);
+        });
+        // soft bass sparkle
+        [261.63, 392.0, 523.25].forEach((freq, i)=>{
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + 0.08 + i*0.18);
+          gain.gain.setValueAtTime(0.0001, now + 0.08 + i*0.18);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + 0.12 + i*0.18);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55 + i*0.18);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now + 0.08 + i*0.18);
+          osc.stop(now + 0.7 + i*0.18);
+        });
+      }catch(e){}
+    }
+
+    function finishQuiz(){
+      document.getElementById('quizBox').classList.add('hidden');
+      document.getElementById('finalBox').classList.remove('hidden');
+      document.getElementById('finalScore').textContent = score;
+      playVictory();
+      confetti();
+      setTimeout(confetti,800);
+      if(score === quiz.length){ setTimeout(confetti,1500); }
+    }
+    function resetQuiz(){
+      qIndex = 0; score = 0; updateScore();
+      document.getElementById('finalBox').classList.add('hidden');
+      document.getElementById('quizBox').classList.remove('hidden');
+      renderQuiz();
+      document.getElementById('quiz').scrollIntoView({behavior:'smooth'});
+    }
+
+    const canvas = document.getElementById('confetti'), ctx = canvas.getContext('2d');
+    let particles = [];
+    function resize(){canvas.width=innerWidth;canvas.height=innerHeight}
+    resize(); addEventListener('resize',resize);
+    function confetti(){
+      particles = Array.from({length:110},()=>({x:Math.random()*canvas.width,y:-20-Math.random()*canvas.height*.45,w:6+Math.random()*8,h:6+Math.random()*8,vx:-3+Math.random()*6,vy:2+Math.random()*5,r:Math.random()*360,rs:-7+Math.random()*14,c:`hsl(${Math.random()*360},90%,70%)`}));
+      tick();
+    }
+    function tick(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      let alive=false;
+      particles.forEach(p=>{
+        if(p.y<canvas.height+30){
+          alive=true; p.x+=p.vx; p.y+=p.vy; p.r+=p.rs;
+          ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r*Math.PI/180); ctx.fillStyle=p.c; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+        }
+      });
+      if(alive) requestAnimationFrame(tick);
+    }
+
+    const observer = new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{threshold:.08});
+    document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+    document.getElementById('newExampleBtn').onclick = ()=>{exIndex=(exIndex+1)%examples.length; renderExample();};
+    renderParts(); renderExplain(); renderExample(); renderQuiz(); updateScore();
+  </script>
+</body>
+</html>
